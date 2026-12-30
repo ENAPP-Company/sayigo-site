@@ -37,7 +37,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ust p{margin-top:.8vw;font-weight:700;font-size:clamp(16px,1.9vw,32px);color:#fff3d6;text-shadow:0 .2vw .8vw rgba(0,0,0,.75);opacity:0}
 .ust p b{color:#ffc928}
 .btn{white-space:nowrap;pointer-events:auto;display:inline-block;margin-top:1.2vw;padding:.6vw 1.9vw;border-radius:99px;background:linear-gradient(#ffd54a,#ffb81c);color:#3a2200;font-weight:800;font-size:clamp(14px,1.3vw,24px);text-decoration:none;box-shadow:0 .45vw 0 #d9861a,0 1vw 2.2vw rgba(0,0,0,.45);opacity:0;transition:transform .25s}
-.btn{cursor:default}.btn.nab{animation:nab 2.4s ease-in-out infinite}@keyframes nab{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.btn{cursor:pointer}.btn:focus-visible{outline:4px solid #fff;outline-offset:4px}.btn.nab{animation:nab 2.4s ease-in-out infinite}@keyframes nab{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .say{position:absolute;z-index:4;font-weight:800;-webkit-text-stroke:.1em #fff;paint-order:stroke fill;filter:drop-shadow(0 .2vw .3vw rgba(0,0,0,.35))}
 
 #gb{position:absolute;left:0;right:0;top:46%;text-align:center;z-index:25;color:#ffe3a6;font-weight:700;font-size:clamp(18px,2.2vw,36px);letter-spacing:.04em;text-shadow:0 0 1.2vw rgba(255,170,60,.8);animation:gbp 1.4s ease-in-out infinite;transition:opacity .6s}
@@ -265,7 +265,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="gb">Gösteri başlıyor…</div>
 <button id="atla">Atla ↠</button>
 <div id="kes">Okti'nin dünyasını keşfet <span>↓</span></div>
-<div class="ust"><h1 id="h"></h1><p id="p">Okti ile her gün bir <b>matematik</b> oyunu!</p><div class="bw"><span class="btn" id="b">Çok yakında sahnede! 🎭</span></div></div>
+<div class="ust"><h1 id="h"></h1><p id="p">Okti ile her gün bir <b>matematik</b> oyunu!</p><div class="bw"><a class="btn" id="b" href="okul/">Okul Girişi 🎒</a></div></div>
 </div></div>
 <div id="murekkep" aria-hidden="true"></div>
 <section id="video"><div class="v-ic"><p class="ust2">Sayıgo nedir?</p><h2>Okti ile tanış!</h2>
