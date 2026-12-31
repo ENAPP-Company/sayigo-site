@@ -76,7 +76,7 @@ h1,h2,h3{font-family:Baloo2,Nunito,sans-serif;font-weight:800;line-height:1.08}
 .sah.uzak *,.der.uzak *{animation-play-state:paused!important}.sah.uzak>*{visibility:hidden!important}
 html.oynuyor body>*:not(.vit){visibility:hidden!important}html.oynuyor body>*:not(.vit),html.oynuyor body>*:not(.vit) *{animation-play-state:paused!important}
 /* balik kovalamaca (balik.js) */
-.suru{left:0!important;width:0;display:block!important}.suru span{position:absolute!important;left:0;top:0;animation:none!important;will-change:transform}.suru i{animation:none!important;display:block;position:relative;will-change:transform}
+.suru{left:0!important;width:0;display:block!important}.suru span{position:absolute!important;left:0;top:0;animation:none!important;will-change:transform}.suru i{display:block;position:relative;will-change:transform;animation:kuyr .42s ease-in-out infinite alternate!important}.suru .k4 i{animation-duration:.5s!important}.suru .k6 i{animation-duration:.6s!important}.suru .k8 i{animation-duration:.75s!important}@keyframes kuyr{0%{transform:rotate(-2.4deg)}100%{transform:rotate(2.4deg)}}
 .suru.sag img{transform:scaleX(-1)}.suru.sag b{left:48%}.suru.sag .k8 b{left:39%!important}
 .suru span:after{content:"";position:absolute;left:101%;top:36%;width:38px;height:24px;background:radial-gradient(circle 4px at 8px 12px,#fff 92%,transparent),radial-gradient(circle 3px at 21px 5px,#fff 92%,transparent),radial-gradient(circle 2.5px at 32px 17px,#fff 92%,transparent);opacity:.75}.suru .k6:after,.suru .k8:after{display:none}.suru.sag span:after{left:auto;right:101%;transform:scaleX(-1)}
 /* kumda oyuncak rakam ve isaretler */
@@ -337,21 +337,22 @@ let no=0;const sac=(n)=>{const w=ok.offsetWidth,h=ok.offsetHeight,x=ok.offsetLef
  const A=e.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:0,easing:"cubic-bezier(.15,.8,.3,1)"},{opacity:1,offset:.1},{transform:`translate(calc(-50% + ${X}px),calc(-50% + ${Y}px)) rotate(${r}deg) scale(1)`,opacity:1,offset:.32,easing:"ease-in-out"},{transform:`translate(calc(-50% + ${X*1.04}px),calc(-50% + ${Y-16}px)) rotate(${r*.6}deg)`,opacity:1,offset:.82},{transform:`translate(calc(-50% + ${X*1.05}px),calc(-50% + ${Y-34}px)) rotate(${r*.6}deg) scale(.7)`,opacity:0}],{duration:2600+Math.random()*500,delay:i*35,fill:"backwards"});A.onfinish=()=>e.remove();
  e.onpointerdown=v=>{v.preventDefault();const q=e.getBoundingClientRect(),p=k.getBoundingClientRect();pat(q.left-p.left+q.width/2,q.top-p.top+q.height/2,c);e.remove()}}no++};
 d.onclick=()=>{if(k.querySelectorAll(".rk").length>30)return;ok.animate([{transform:"none"},{transform:"translateY(-13%) scale(1.05,.95)",offset:.4},{transform:"translateY(0) scale(.96,1.04)",offset:.75},{transform:"none"}],{duration:650,easing:"ease-out"});sac(12)};
-setTimeout(()=>{if(!document.hidden&&scrollY<200)sac(7)},1300)})();</script><script>/* 2-4-6-8 kovalamaca: hepsi ayni dalgali yolu izler. Arkadaki yaklasir, tam yakalayacakken ondeki hizlanir. Sona varinca donup gelirler */
+setTimeout(()=>{if(!document.hidden&&scrollY<200)sac(7)},1300)})();</script><script>/* 2-4-6-8 kovalamaca. Yol onceden hesaplanir, tarayici kendi basina akitir: sayfa mesgulken bile takilmaz.
+   Hicbir balik durmaz: ondeki sabit hizla kacar, arkadakiler yaklasip uzaklasirken de hep ileri gider */
 (()=>{const s=document.querySelector(".suru");if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-const B=[...s.children],im=B.map(e=>e.querySelector("i")),b=B.map(e=>e.querySelector("b"));let yon=-1,bas=0,son=0,t=0,X=0,tur=0,W=0,w=[],hh=[],G=0,A=0,V=0,soru=-1,sorX=0;
-const olc=()=>{W=s.parentNode.offsetWidth;w=B.map(e=>e.offsetWidth);hh=B.map(e=>e.offsetHeight);const en=Math.max(...hh);hh=hh.map(h=>(en-h)/2);const m=W<860;G=m?26:52;A=m?6:13;V=m?88:150};
-const kur=()=>{olc();yon=tur%2?1:-1;X=yon<0?W+w[0]:-w[0];t=0;s.classList.toggle("sag",yon>0);B.forEach((e,i)=>{e.classList.remove("soru");e.onclick=null;b[i].textContent=2*(i+1)});soru=-1;if(tur%2){soru=[2,1,3][(tur>>1)%3];b[soru].textContent="?";B[soru].classList.add("soru");B[soru].onclick=ac}tur++;s.style.visibility="visible"};
-const ac=()=>{if(soru<0)return;const i=soru;soru=-1;B[i].classList.remove("soru");b[i].textContent=2*(i+1);b[i].animate([{transform:"translate(-50%,-50%) scale(1)"},{transform:"translate(-50%,-50%) scale(1.6)"},{transform:"translate(-50%,-50%) scale(1)"}],{duration:500})};
-/* ara: 0 burun buruna, 1 kacti. Kacis cabuk, yaklasma yavas */
-const P=2.3,ara=(i)=>{const p=((t/P-(3-i)*.24)%1+1)%1;return p<.2?1-Math.pow(1-p/.2,3):1-Math.pow((p-.2)/.8,1.7)};
-const yol=x=>A*Math.sin(x/(W<860?62:118))+A*.35*Math.sin(x/47+1);
-const adim=n=>{requestAnimationFrame(adim);if(window._sahUzak||document.hidden){son=n;return}const dt=Math.min(.05,(n-son)/1000||0);son=n;if(bas>0){bas-=dt;if(bas<=0)kur();return}t+=dt;
- /* kucuk balik kacarken hizlanir */const k0=ara(1);X+=yon*V*(.82+.5*Math.max(0,k0-.35))*dt;let x=X;
- for(let i=0;i<4;i++){if(i){x-=yon*((w[i]+w[i-1])*.47+3+G*ara(i))}const y=yol(x)+hh[i],eg=Math.atan2(yol(x+6)-yol(x-6),12)*.75,kac=i<3?ara(i+1):0,sar=Math.sin(t*(13-i*1.6)+i)*(1.8+2.6*(i<3&&kac>.6?1:.4)),bak=i&&ara(i)<.16?1.06:1;
-  B[i].style.transform=`translate3d(${(x-w[i]/2).toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(eg*57.3+sar*.55).toFixed(2)}deg)`;im[i].style.transform=`scale(${(bak*(1+.025*Math.sin(t*15+i*2))).toFixed(3)},${bak})`;if(i===soru&&(yon<0?x<W*.45:x>W*.55))ac()}
- if(yon<0?x<-w[3]:x>W+w[3]){s.style.visibility="hidden";bas=1.1}};
-bas=.6;requestAnimationFrame(n=>{son=n;adim(n)});addEventListener("resize",olc);window._balik={ara}})();
+const B=[...s.children],b=B.map(e=>e.querySelector("b"));let tur=0,L=[],zs=[],son=innerWidth;const TAU=Math.PI*2;
+const gec=()=>{L.forEach(a=>{a.onfinish=null;a.cancel()});zs.forEach(clearTimeout);zs=[];const W=s.parentNode.offsetWidth,m=W<860,w=B.map(e=>e.offsetWidth),h=B.map(e=>e.offsetHeight),en=Math.max(...h),V=m?104:185,A=m?6:13,a0=m?7:15,g0=m?10:19,yon=tur%2?1:-1,DL=m?210:390;
+ s.classList.toggle("sag",yon>0);B.forEach((e,i)=>{e.classList.remove("soru");e.onclick=null;b[i].textContent=2*(i+1)});
+ const boy=w.reduce((x,y)=>x+y,0)+3*(g0+a0),T=(W+boy+30)/V,N=Math.ceil(T*24),yol=x=>A*Math.sin(x/DL*TAU)+A*.3*Math.sin(x/DL*TAU*2.3+1);
+ /* her baligin bas noktasindan uzakligi: aralik yumusakca acilip kapanir */const uz=(i,t)=>{let u=0;for(let j=1;j<=i;j++)u+=(w[j]+w[j-1])/2+g0+a0*Math.sin(t/3.1*TAU-j*TAU/3);return u};
+ const xi=(i,t)=>yon<0?W+w[0]/2+8-V*t+uz(i,t):-w[0]/2-8+V*t-uz(i,t);
+ L=B.map((e,i)=>{const K=[];for(let n=0;n<=N;n++){const t=T*n/N,x=xi(i,t),eg=Math.atan2(yol(x+8)-yol(x-8),16)*57.3*.8;K.push({transform:`translate3d(${(x-w[i]/2).toFixed(1)}px,${((en-h[i])/2+yol(x)).toFixed(1)}px,0) rotate(${eg.toFixed(2)}deg)`})}return e.animate(K,{duration:T*1000,easing:"linear",fill:"both"})});
+ s.style.visibility="visible";
+ if(tur%2){const i=[2,1,3][(tur>>1)%3],ac=()=>{if(!B[i].classList.contains("soru"))return;B[i].classList.remove("soru");b[i].textContent=2*(i+1);b[i].animate([{transform:"translate(-50%,-50%) scale(1)"},{transform:"translate(-50%,-50%) scale(1.6)"},{transform:"translate(-50%,-50%) scale(1)"}],{duration:500})};b[i].textContent="?";B[i].classList.add("soru");B[i].onclick=ac;zs.push(setTimeout(ac,(W*.55+uz(i,0))/V*1000))}
+ tur++;L[3].onfinish=()=>{s.style.visibility="hidden";zs.push(setTimeout(gec,700))};if(window._sahUzak)L.forEach(a=>a.pause())};
+setTimeout(gec,500);
+new IntersectionObserver(E=>E.forEach(e=>L.forEach(a=>{if(a.playState==="finished")return;e.isIntersecting?a.play():a.pause()}))).observe(s.parentNode);
+addEventListener("resize",()=>{if(innerWidth!==son){son=innerWidth;gec()}});window._balik={get L(){return L}}})();
 </script><script>/* terazi: kefeye dokununca bir deniz yıldızı eklenir (6'dan sonra 1), ağır yan iner, eşitlenince denge */
 (()=>{const T=document.querySelector(".trz"),E=T.querySelector(".et"),kol=T.querySelector(".kol"),G=[...T.querySelectorAll(".kef")],HX=[81,368];let n=[5,3],a=0,h=0,kil=0;
 const Y=(()=>{let d="";for(let i=0;i<10;i++){const r=i%2?14:31,t=-Math.PI/2+i*Math.PI/5;d+=(i?"L":"M")+(r*Math.cos(t)).toFixed(1)+" "+(r*Math.sin(t)).toFixed(1)}let o="";for(let i=0;i<5;i++){const t=-Math.PI/2+i*2*Math.PI/5;[8,15,22].forEach(r=>o+=`<circle cx="${(r*Math.cos(t)).toFixed(1)}" cy="${(r*Math.sin(t)).toFixed(1)}" r="1.9" fill="#ffd9a0"/>`)}return`<path d="${d}Z" fill="#f08a5d" stroke="#a8431f" stroke-width="7" stroke-linejoin="round"/><path d="${d}Z" fill="#f4865a" stroke="#f4865a" stroke-width="2.5" stroke-linejoin="round"/>${o}`})(),
