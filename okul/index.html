@@ -500,20 +500,26 @@ const S=4300,V=.545,bas=()=>{if(is||!e.animate)return;is=1;m.classList.remove('v
 e.onclick=bas;if(az||!window.IntersectionObserver)m.classList.add('var');else{const o=new IntersectionObserver(L=>{if(L.some(q=>q.isIntersecting)){o.disconnect();setTimeout(bas,500)}},{threshold:.85});o.observe(m)}window._bas=bas}
 /*]muhur*/
 /*lcd[*/
-/* yazicinin ekrani: pikselden Okti. Hazirken sallanir, yazarken isaretleri yutarak ilerler, bitince ziplar */
+/* yazicinin ekrani: pikselden Okti. Yazarken saga sola ziplayip isaretleri yer; kagit hazir olunca ortada durur, gulumser */
 const LCD=(()=>{const c=$('lcd'),x=c.getContext('2d'),W=66,H=15;let hal='hazir',t=0,h0=0;
-const G=['....#######....','..###########..','.#############.','.###..###..###.','.###..###..###.','.#############.','..####...####..','...#########...'],K=['..#############','..############.','..###########..'],
+const G=['....#######....','..###########..','.###..###..###.','.###..###..###.','.#############.','.#############.','..####...####..','...#########...'],K=['..#############','..############.','..###########..'],
 BA=[['..##.#.#.#.##..','.#..#..#..#..#.','#...#..#..#...#'],['..#.##.#.##.#..','..#.#..#..#.#..','.#.#..#.#..#.#.']],I=[['..#..','..#..','#####','..#..','..#..'],['.....','.....','#####','.....','.....'],['#...#','.#.#.','..#..','.#.#.','#...#'],['..#..','.....','#####','.....','..#..'],['.....','#####','.....','#####','.....']];
 const bas1=(L,X,Y)=>L.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#'){const a=X+i,b=Y+j;if(a>=0&&a<W&&b>=0&&b<H)x.fillRect(a,b,1,1)}});
-const okti=(X,Y,o)=>{const B=G.slice();if(o.goz){B[3]='.#############.';B[4]='.###..###..###.'}if(o.agiz){B[6]='..###.....###..';B[7]='...##.....##...'}bas1(B,X,Y);bas1(BA[o.ad],X,Y+8);
- /* iki kol: dinlenirken yanda, sevinince havada */
+/* yon: gozler gittigi yana bakar; gul: gulen agiz */
+const okti=(X,Y,o)=>{const B=G.slice(),y=o.yon||0;x.clearRect(X+1,Y+1,13,7);
+ if(y>0)B[2]=B[3]='.####..###..##.';if(y<0)B[2]=B[3]='.##..###..####.';if(o.goz)B[2]='.#############.';
+ if(o.agiz){B[5]='.####.....####.';B[6]='..##.......##..';B[7]='...##.....##...'}else if(o.gul){B[5]='.###.#####.###.';B[6]='..###.....###..'}bas1(B,X,Y);bas1(BA[o.ad],X,Y+8);
  const e=o.el>1?1:0,k=o.el?[[4,1],[2+e,2],[e,2]]:[[5,1],[4,2],[3,2]];k.forEach(([a,b],i)=>{x.fillRect(X+14+i,Y+a,1,b);x.fillRect(X-i,Y+a,1,b)})};
-const ciz=()=>{x.clearRect(0,0,W,H);const f=t-h0;x.fillStyle=hal==='yaz'?'#ffe08a':'#8df0b4';
- /* Okti ortada durur; işaretler iki yandan gelir, ağzı yüzünün ortasında açılıp kapanır */
- if(hal==='yaz'){let ag=0;for(let i=0;i<5;i++){const q=f-i*5;if(q<0||q>10)continue;if(q>=6&&q<9)ag=1;if(q<8){const d=Math.max(0,q)*3;bas1(I[i],i%2?-5+d:66-d,4)}else if(q<9)x.fillRect(32,8,3,2)}okti(26,2,{ad:t>>1&1,agiz:ag})}
- else if(hal==='sev'){const z=f%8,y=[0,2,2,1,0,0,0,0][z];okti(26,3-y,{ad:z<4?1:0,el:1+(f&1)});[[12,3],[17,9],[49,8],[54,3],[8,10],[59,11]].forEach(([a,b],i)=>{if((f+i*2)%6<3)bas1(['.#.','###','.#.'],a,b-1)});if(f>30){hal='hazir';h0=t}}
- else{const s=Math.floor(t/7)%2;okti(26+[0,1,1,0,-1,-1][Math.floor(t/9)%6],2+s,{ad:Math.floor(t/5)%2,goz:t%41<3,el:t%60>40?1+(Math.floor(t/3)&1):0});[[14,0],[51,9],[8,17],[57,24]].forEach(([a,o])=>{const b=14-((t+o*2)>>2)%18;if(b>=0)x.fillRect(a+(b&3?0:1),b,1,1)})}};
-ciz();if(!az)setInterval(()=>{if(!gorunen.p4||document.hidden||vac)return;t++;ciz()},90);
+/* yol: [an, yer], her aralik bir ziplama. lokma: [isaretin yeri, yendigi an, belirdigi an] */
+const YOL=[[0,33],[4,46],[8,55],[13,37],[18,20],[22,10],[26,21],[30,33]],LOK=[[50,2.8,0],[60,6.7,0],[15,17,0],[5,20.8,0],[33,27.4,19]];
+const ciz=()=>{x.clearRect(0,0,W,H);const f=t-h0,T=Math.floor(t);x.fillStyle=hal==='yaz'?'#ffe08a':'#8df0b4';
+ if(hal==='yaz'){let n=YOL.findIndex((q,i)=>i&&f<q[0]),X=33,Y=4,yon=0,ag=0;
+  if(n>0){const[a,p]=YOL[n-1],[b,r]=YOL[n],u=(f-a)/(b-a);X=Math.round(p+(r-p)*u);Y=Math.round(4-4*Math.sin(Math.PI*u));yon=r>p?1:-1}
+  LOK.forEach(([a,z,g],i)=>{if(f>=g&&f<z){if(f>=g+.5||g===0)bas1(I[i],a-2,5);if(z-f<2)ag=1}else if(f>=z&&f<z+2){if((f-z)<.6)ag=1;const k=f-z;[[-9,2],[9,3],[-8,8],[9,9]].forEach(([m,l])=>x.fillRect(Math.round(X+m+Math.sign(m)*k*1.5),Math.round(l-k),1,1))}});
+  okti(X-7,Y,{ad:T&1,agiz:ag,yon,gul:!ag,el:n>0&&Y<2?1:0})}
+ else if(hal==='sev'){okti(26,4,{ad:0,gul:1,el:f<12?1+(Math.floor(f/2)&1):0});[[12,3],[17,9],[49,8],[54,3],[8,10],[59,11]].forEach(([a,b],i)=>{if(Math.floor(f+i*2)%6<3)bas1(['.#.','###','.#.'],a,b-1)});if(f>30){hal='hazir';h0=t}}
+ else{okti(26,4,{ad:Math.floor(t/12)%2,gul:1,goz:T%41<3,el:T%90>74?1+(Math.floor(t/3)&1):0});[[14,0],[51,9],[8,17],[57,24]].forEach(([a,o])=>{const b=14-((T+o*2)>>2)%18;if(b>=0)x.fillRect(a+(b&3?0:1),b,1,1)})}};
+ciz();if(!az)setInterval(()=>{if(!gorunen.p4||document.hidden||vac)return;t+=.5;ciz()},45);
 return{hal:h=>{hal=h;h0=t;ciz()},kare:n=>{t=h0+n;ciz()}}})();window._lcd=LCD;
 /*]lcd*/
 /* 4: yazici */
